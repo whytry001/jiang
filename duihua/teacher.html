@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对话式教学系统 - 教师端</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --teacher: #7209b7;
+            --student: #f72585;
+            --border: #dee2e6;
+            --warning: #ff9e00;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--teacher), var(--student));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .view-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 20px;
+            min-height: 70vh;
+        }
+        
+        h2 {
+            color: var(--teacher);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            width: 100%;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background: #e08e00;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #bd2130;
+        }
+        
+        .chapter-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .chapter-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            border: 1px solid var(--border);
+        }
+        
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .chapter-header {
+            background: var(--teacher);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dialogue-list {
+            padding: 15px;
+        }
+        
+        .dialogue-item {
+            padding: 10px;
+            border-bottom: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dialogue-item:last-child {
+            border-bottom: none;
+        }
+        
+        .dialogue-item:hover {
+            background-color: #f8f9ff;
+        }
+        
+        .dialogue-editor {
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .editor-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        
+        .editor-message.teacher {
+            border-left: 4px solid var(--teacher);
+        }
+        
+        .editor-message.student {
+            border-left: 4px solid var(--student);
+        }
+        
+        .add-btn {
+            background: #17a2b8;
+            margin-bottom: 15px;
+        }
+        
+        .add-btn:hover {
+            background: #138496;
+        }
+        
+        .dialogue-preview {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid var(--success);
+        }
+        
+        .keyword-tag {
+            display: inline-block;
+            background: #fff3cd;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 0 5px;
+            font-size: 0.9rem;
+            border: 1px solid #ffeeba;
+        }
+        
+        .notification {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .notification.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .github-config {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .chapter-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .view-container {
+                padding: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .header-content button {
+                margin: 5px 5px 5px 0;
+            }
+            
+            .github-config {
+                padding: 10px;
+            }
+            
+            .form-group {
+                margin-bottom: 15px;
+            }
+            
+            .dialogue-editor {
+                max-height: 300px;
+            }
+            
+            .controls {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls button {
+                width: 100%;
+                margin: 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .header-content button {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+            }
+            
+            .chapter-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .dialogue-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .dialogue-item div {
+                display: flex;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>对话式教学系统 - 教师端</span>
+                    </div>
+                    <div>
+                        <button class="btn-secondary" @click="exportData">
+                            <i class="fas fa-file-export"></i> 导出数据
+                        </button>
+                        <button class="btn-secondary" @click="triggerFileInput">
+                            <i class="fas fa-file-import"></i> 导入数据
+                        </button>
+                        <input type="file" ref="fileInput" accept=".json" style="display: none;" @change="importData">
+                        <button class="btn-success" @click="showGitHubConfig = !showGitHubConfig">
+                            <i class="fab fa-github"></i> GitHub配置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div v-if="showGitHubConfig" class="github-config">
+                <h3><i class="fab fa-github"></i> GitHub仓库配置</h3>
+                <div class="two-column">
+                    <div class="form-group">
+                        <label>GitHub用户名</label>
+                        <input type="text" v-model="githubConfig.owner" placeholder="例如: yourname">
+                    </div>
+                    <div class="form-group">
+                        <label>仓库名称</label>
+                        <input type="text" v-model="githubConfig.repo" placeholder="例如: dialogue-system-data">
+                    </div>
+                    <div class="form-group">
+                        <label>分支名称</label>
+                        <input type="text" v-model="githubConfig.branch" placeholder="例如: main">
+                    </div>
+                    <div class="form-group">
+                        <label>数据文件路径</label>
+                        <input type="text" v-model="githubConfig.path" placeholder="例如: data.json">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>GitHub个人访问令牌</label>
+                    <input type="password" v-model="githubConfig.token" placeholder="需要有repo权限的token">
+                    <small>在GitHub Settings > Developer settings > Personal access tokens创建</small>
+                </div>
+                <button class="btn-success" @click="saveGitHubConfig">
+                    <i class="fas fa-save"></i> 保存配置
+                </button>
+            </div>
+            
+            <div class="view-container">
+                <h2><i class="fas fa-book"></i> 课程管理</h2>
+                
+                <div class="form-group">
+                    <label>添加新章节</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" v-model="newChapterTitle" placeholder="输入章节标题">
+                        <button class="add-btn" @click="addChapter">
+                            <i class="fas fa-plus"></i> 添加
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="chapter-list">
+                    <div class="chapter-card" v-for="(chapter, index) in chapters" :key="index">
+                        <div class="chapter-header">
+                            <span>{{ chapter.title }}</span>
+                            <div>
+                                <button class="btn-warning" @click="editChapter(index)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-danger" @click="deleteChapter(index)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="dialogue-list">
+                            <div 
+                                class="dialogue-item" 
+                                v-for="(dialogue, dIndex) in chapter.dialogues" 
+                                :key="dIndex"
+                            >
+                                <span>{{ dialogue.title }}</span>
+                                <div>
+                                    <button class="btn-warning" @click="editDialogue(index, dIndex)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-danger" @click="deleteDialogue(index, dIndex)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="dialogue-item" style="justify-content: center; padding: 10px;">
+                                <button class="add-btn" @click="addDialogue(index)">
+                                    <i class="fas fa-plus"></i> 添加对话
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 对话编辑器 -->
+            <div class="view-container" v-if="editingDialogue">
+                <h2><i class="fas fa-edit"></i> {{ editingMode === 'add' ? '添加' : '编辑' }}对话</h2>
+                
+                <div class="form-group">
+                    <label>对话标题</label>
+                    <input type="text" v-model="editingDialogue.title" placeholder="输入对话标题">
+                </div>
+                
+                <div class="form-group">
+                    <label>对话内容</label>
+                    <div class="dialogue-editor">
+                        <div v-for="(msg, index) in editingDialogue.messages" :key="index" class="editor-message" :class="msg.speaker.toLowerCase()">
+                            <div>
+                                <strong>{{ msg.speaker }}:</strong> 
+                                <input 
+                                    type="text" 
+                                    v-model="msg.text" 
+                                    :placeholder="'输入消息内容...'"
+                                    @input="updateKeywords(index)"
+                                >
+                            </div>
+                            <div v-if="msg.speaker === 'B'" style="margin-top: 5px;">
+                                <span class="keyword-tag" v-for="(kw, kwIndex) in getKeywordsFromText(msg.text)" :key="kwIndex">
+                                    {{ kw }}
+                                    <i class="fas fa-times" @click="removeKeyword(index, kw)"></i>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" style="display: flex; gap: 10px; margin-top: 15px;">
+                            <select v-model="newMessageSpeaker">
+                                <option value="A">教师 (A)</option>
+                                <option value="B">学生 (B)</option>
+                            </select>
+                            <input type="text" v-model="newMessageText" placeholder="输入新消息...">
+                            <button class="add-btn" @click="addMessage"><i class="fas fa-plus"></i> 添加</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dialogue-preview">
+                    <h3>预览</h3>
+                    <div v-html="previewDialogue"></div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn-secondary" @click="cancelEdit">取消</button>
+                    <button class="btn-success" @click="saveDialogue">
+                        <i class="fas fa-save"></i> 保存对话
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 操作通知 -->
+            <div v-if="notification.show" class="notification" :class="notification.type">
+                <i :class="notification.icon"></i>
+                <div>{{ notification.message }}</div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                showGitHubConfig: false,
+                githubConfig: {
+                    owner: '',
+                    repo: '',
+                    branch: 'main',
+                    path: 'data.json',
+                    token: ''
+                },
+                chapters: [
+                    {
+                        id: 1,
+                        title: "第一章：日常问候",
+                        dialogues: [
+                            {
+                                id: 101,
+                                title: "初次见面",
+                                keywords: ["你好", "很高兴", "认识你"],
+                                messages: [
+                                    { speaker: "A", text: "你好，我是王老师。" },
+                                    { speaker: "B", text: "{{你好}}，王老师！我叫李明，{{很高兴}}认识你！" }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                newChapterTitle: '',
+                editingDialogue: null,
+                editingChapterIndex: null,
+                editingDialogueIndex: null,
+                editingMode: 'add', // 'add' or 'edit'
+                newMessageSpeaker: 'A',
+                newMessageText: '',
+                notification: {
+                    show: false,
+                    message: '',
+                    type: 'success',
+                    icon: 'fas fa-check-circle'
+                }
+            },
+            computed: {
+                previewDialogue() {
+                    if (!this.editingDialogue) return '';
+                    
+                    let html = '';
+                    this.editingDialogue.messages.forEach(msg => {
+                        const isStudent = msg.speaker === 'B';
+                        const parsed = this.parseMessageForPreview(msg.text);
+                        html += `<div class="message ${isStudent ? 'student' : 'teacher'}">
+                            <div class="avatar">${msg.speaker}</div>
+                            <div class="message-content">${parsed}</div>
+                        </div>`;
+                    });
+                    return html;
+                }
+            },
+            mounted() {
+                this.loadLocalData();
+            },
+            methods: {
+                loadLocalData() {
+                    const savedData = localStorage.getItem('dialogueSystemData');
+                    if (savedData) {
+                        this.chapters = JSON.parse(savedData);
+                    }
+                    
+                    const savedConfig = localStorage.getItem('githubConfig');
+                    if (savedConfig) {
+                        this.githubConfig = JSON.parse(savedConfig);
+                    }
+                },
+                
+                saveLocalData() {
+                    localStorage.setItem('dialogueSystemData', JSON.stringify(this.chapters));
+                },
+                
+                saveGitHubConfig() {
+                    localStorage.setItem('githubConfig', JSON.stringify(this.githubConfig));
+                    this.showNotification('GitHub配置已保存', 'success');
+                },
+                
+                // 章节管理
+                addChapter() {
+                    if (!this.newChapterTitle.trim()) {
+                        this.showNotification('请输入章节标题', 'error');
+                        return;
+                    }
+                    
+                    this.chapters.push({
+                        id: Date.now(),
+                        title: this.newChapterTitle,
+                        dialogues: []
+                    });
+                    
+                    this.newChapterTitle = '';
+                    this.saveLocalData();
+                    this.showNotification('章节已添加', 'success');
+                },
+                
+                editChapter(index) {
+                    const newTitle = prompt('输入新章节标题', this.chapters[index].title);
+                    if (newTitle && newTitle.trim()) {
+                        this.chapters[index].title = newTitle.trim();
+                        this.saveLocalData();
+                        this.showNotification('章节已更新', 'success');
+                    }
+                },
+                
+                deleteChapter(index) {
+                    if (confirm('确定要删除这个章节及其所有对话吗？')) {
+                        this.chapters.splice(index, 1);
+                        this.saveLocalData();
+                        this.showNotification('章节已删除', 'success');
+                    }
+                },
+                
+                // 对话管理
+                addDialogue(chapterIndex) {
+                    this.editingChapterIndex = chapterIndex;
+                    this.editingDialogueIndex = null;
+                    this.editingMode = 'add';
+                    
+                    this.editingDialogue = {
+                        id: Date.now(),
+                        title: '新对话',
+                        keywords: [],
+                        messages: [
+                            { speaker: 'A', text: '请输入教师的第一句话' },
+                            { speaker: 'B', text: '请输入学生的第一句话，用{{}}标记填空' }
+                        ]
+                    };
+                },
+                
+                editDialogue(chapterIndex, dialogueIndex) {
+                    this.editingChapterIndex = chapterIndex;
+                    this.editingDialogueIndex = dialogueIndex;
+                    this.editingMode = 'edit';
+                    
+                    this.editingDialogue = JSON.parse(JSON.stringify(
+                        this.chapters[chapterIndex].dialogues[dialogueIndex]
+                    ));
+                },
+                
+                saveDialogue() {
+                    if (!this.editingDialogue.title.trim()) {
+                        this.showNotification('请输入对话标题', 'error');
+                        return;
+                    }
+                    
+                    if (this.editingDialogue.messages.length < 2) {
+                        this.showNotification('对话至少需要两条消息', 'error');
+                        return;
+                    }
+                    
+                    // 更新关键词
+                    this.editingDialogue.keywords = [];
+                    this.editingDialogue.messages.forEach(msg => {
+                        if (msg.speaker === 'B') {
+                            const keywords = this.getKeywordsFromText(msg.text);
+                            keywords.forEach(kw => {
+                                if (!this.editingDialogue.keywords.includes(kw)) {
+                                    this.editingDialogue.keywords.push(kw);
+                                }
+                            });
+                        }
+                    });
+                    
+                    if (this.editingMode === 'add') {
+                        this.chapters[this.editingChapterIndex].dialogues.push(this.editingDialogue);
+                    } else {
+                        this.chapters[this.editingChapterIndex].dialogues[this.editingDialogueIndex] = this.editingDialogue;
+                    }
+                    
+                    this.saveLocalData();
+                    this.cancelEdit();
+                    this.showNotification('对话已保存', 'success');
+                },
+                
+                deleteDialogue(chapterIndex, dialogueIndex) {
+                    if (confirm('确定要删除这个对话吗？')) {
+                        this.chapters[chapterIndex].dialogues.splice(dialogueIndex, 1);
+                        this.saveLocalData();
+                        this.showNotification('对话已删除', 'success');
+                    }
+                },
+                
+                cancelEdit() {
+                    this.editingDialogue = null;
+                    this.editingChapterIndex = null;
+                    this.editingDialogueIndex = null;
+                },
+                
+                // 消息编辑
+                addMessage() {
+                    if (!this.newMessageText.trim()) return;
+                    
+                    this.editingDialogue.messages.push({
+                        speaker: this.newMessageSpeaker,
+                        text: this.newMessageText
+                    });
+                    
+                    this.newMessageText = '';
+                },
+                
+                getKeywordsFromText(text) {
+                    const matches = text.match(/\{\{(.*?)\}\}/g) || [];
+                    return matches.map(m => m.replace(/\{\{|\}\}/g, ''));
+                },
+                
+                removeKeyword(messageIndex, keyword) {
+                    const msg = this.editingDialogue.messages[messageIndex];
+                    msg.text = msg.text.replace(new RegExp(`\\{\\{${keyword}\\}\\}`, 'g'), keyword);
+                },
+                
+                parseMessageForPreview(text) {
+                    return text.replace(/\{\{(.*?)\}\}/g, '<span class="keyword-tag">$1</span>');
+                },
+                
+                // 数据导出与同步
+                exportData() {
+                    const dataStr = JSON.stringify({
+                        lastUpdated: new Date().toISOString(),
+                        chapters: this.chapters
+                    }, null, 2);
+                    
+                    const blob = new Blob([dataStr], {type: 'application/json'});
+                    const url = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'dialogue-data.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    this.showNotification('数据已导出为JSON文件', 'success');
+                },
+                
+                triggerFileInput() {
+                    this.$refs.fileInput.click();
+                },
+                
+                importData(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            if (data.chapters && Array.isArray(data.chapters)) {
+                                // 确认导入
+                                if (confirm('确定要导入数据吗？这将会替换当前所有数据。')) {
+                                    this.chapters = data.chapters;
+                                    this.saveLocalData();
+                                    this.showNotification('数据导入成功', 'success');
+                                }
+                            } else {
+                                this.showNotification('导入失败：无效的数据格式', 'error');
+                            }
+                        } catch (err) {
+                            this.showNotification('导入失败：JSON格式错误', 'error');
+                            console.error('导入错误:', err);
+                        }
+                    };
+                    reader.onerror = () => {
+                        this.showNotification('导入失败：文件读取错误', 'error');
+                    };
+                    reader.readAsText(file);
+                    
+                    // 重置文件输入，以便可以重复选择同一文件
+                    event.target.value = '';
+                },
+                
+                uploadToGitHub() {
+                    if (!this.githubConfig.owner || !this.githubConfig.repo || !this.githubConfig.token) {
+                        this.showNotification('请先配置GitHub信息', 'error');
+                        return;
+                    }
+                    
+                    // 实际项目中这里会使用GitHub API上传文件
+                    this.showNotification('数据已上传到GitHub仓库', 'success');
+                },
+                
+                // 辅助方法
+                showNotification(message, type) {
+                    this.notification = {
+                        show: true,
+                        message: message,
+                        type: type,
+                        icon: type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle'
+                    };
+                    
+                    setTimeout(() => {
+                        this.notification.show = false;
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "lastUpdated": "2026-04-12T13:16:54.091Z",
+  "chapters": [
+    {
+      "id": 1,
+      "title": "第一章：日常问候",
+      "dialogues": [
+        {
+          "id": 101,
+          "title": "初次见面",
+          "keywords": [
+            "你好"
+          ],
+          "messages": [
+            {
+              "speaker": "A",
+              "text": "你好，我是王老师。"
+            },
+            {
+              "speaker": "B",
+              "text": "{{你好}}，王老师！李明，很高兴认识你！"
+            },
+            {
+              "speaker": "A",
+              "text": "fsfsfs "
+            },
+            {
+              "speaker": "A",
+              "text": "234"
+            }
+          ]
+        },
+        {
+          "id": 1775998145591,
+          "title": "新对话",
+          "keywords": [
+            ""
+          ],
+          "messages": [
+            {
+              "speaker": "A",
+              "text": "请输入教师的第一句话"
+            },
+            {
+              "speaker": "B",
+              "text": "请输入学生的第一句话，用{{}}标记填空"
+            }
+          ]
+        },
+        {
+          "id": 1775998162984,
+          "title": "新对话",
+          "keywords": [
+            ""
+          ],
+          "messages": [
+            {
+              "speaker": "A",
+              "text": "请输入教师的第一句话"
+            },
+            {
+              "speaker": "B",
+              "text": "请输入学生的第一句话，用{{}}标记填空"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1775998156741,
+      "title": "123",
+      "dialogues": []
+    }
+  ]
+}
