@@ -676,6 +676,7 @@
                         // 从本地获取JSON数据 
                         const localUrl = `./${this.dataPath}`;
                         
+                        /* 暂时注释掉GitHub获取逻辑
                         // 从GitHub仓库获取JSON数据
                         const url = `https://raw.githubusercontent.com/${this.repoOwner}/${this.repoName}/${this.branch}/${this.dataPath}`;
                         
@@ -698,6 +699,14 @@
                             }
                             data = await response.json();
                         }
+                        */
+                        
+                        // 直接从本地获取数据
+                        const response = await fetch(localUrl);
+                        if (!response.ok) {
+                            throw new Error(`本地数据获取失败: ${response.status}`);
+                        }
+                        const data = await response.json();
                         
                         this.chapters = data.chapters;
                         this.lastUpdated = data.lastUpdated || new Date().toLocaleDateString();
