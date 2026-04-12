@@ -40,7 +40,7 @@
         header {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
-            padding: 15px 0;
+            padding: 10px 0;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             position: sticky;
             top: 0;
@@ -56,15 +56,15 @@
         .logo {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 1.5rem;
+            gap: 8px;
+            font-size: 1.3rem;
             font-weight: bold;
         }
         
         .nav-tabs {
             display: flex;
-            gap: 20px;
-            margin-top: 15px;
+            gap: 15px;
+            margin-top: 10px;
         }
         
         .tab-btn {
@@ -155,8 +155,8 @@
         
         .search-box {
             display: flex;
-            margin-bottom: 20px;
-            gap: 10px;
+            margin-bottom: 15px;
+            gap: 8px;
         }
         
         input, select, textarea {
@@ -316,12 +316,40 @@
             
             .header-content {
                 flex-direction: column;
-                gap: 15px;
+                gap: 10px;
+                align-items: stretch;
+            }
+            
+            .logo {
+                justify-content: center;
+                font-size: 1.2rem;
+                gap: 6px;
+            }
+            
+            .search-box {
+                margin-bottom: 10px;
+                gap: 6px;
+            }
+            
+            .search-box input {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .search-box button {
+                padding: 8px 12px;
             }
             
             .nav-tabs {
                 flex-wrap: wrap;
                 justify-content: center;
+                gap: 10px;
+                margin-top: 8px;
+            }
+            
+            .tab-btn {
+                padding: 6px 12px;
+                font-size: 0.9rem;
             }
             
             .container {
@@ -330,6 +358,8 @@
             
             .view-container {
                 padding: 15px;
+                margin-top: 10px;
+                min-height: 60vh;
             }
             
             .message {
@@ -348,6 +378,7 @@
             .controls button {
                 width: 100%;
                 margin: 0;
+                padding: 10px;
             }
             
             .blank input {
@@ -356,17 +387,41 @@
         }
         
         @media (max-width: 480px) {
+            header {
+                padding: 8px 0;
+            }
+            
             .logo {
-                font-size: 1.2rem;
+                font-size: 1.1rem;
+            }
+            
+            .search-box input {
+                padding: 6px 10px;
+                font-size: 0.85rem;
+            }
+            
+            .search-box button {
+                padding: 6px 10px;
             }
             
             .nav-tabs {
-                gap: 10px;
+                gap: 8px;
             }
             
             .tab-btn {
-                padding: 6px 12px;
-                font-size: 0.9rem;
+                padding: 5px 10px;
+                font-size: 0.85rem;
+            }
+            
+            .view-container {
+                padding: 12px;
+                margin-top: 8px;
+            }
+            
+            h2 {
+                font-size: 1.2rem;
+                margin-bottom: 15px;
+                padding-bottom: 8px;
             }
             
             .message-content {
@@ -377,6 +432,39 @@
             .avatar {
                 width: 35px;
                 height: 35px;
+            }
+            
+            .controls button {
+                padding: 8px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* 针对横屏模式的优化 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            header {
+                padding: 5px 0;
+            }
+            
+            .header-content {
+                gap: 5px;
+            }
+            
+            .logo {
+                font-size: 1rem;
+            }
+            
+            .search-box {
+                margin-bottom: 5px;
+            }
+            
+            .nav-tabs {
+                margin-top: 5px;
+            }
+            
+            .view-container {
+                min-height: 70vh;
+                padding: 10px;
             }
         }
     </style>
@@ -466,22 +554,20 @@
                             <div class="message student" v-if="msg.speaker === 'B' && index <= currentMessageIndex && msg.show">
                                 <div class="avatar">B</div>
                                 <div class="message-content">
-                                    <template v-for="(part, partIndex) in msg.parsed" :key="partIndex">
-                                        <template v-if="part.type === 'text'">{{ part.content }}</template>
-                                        <template v-else>
-                                            <span class="blank" :class="{correct: part.correct !== null && part.correct, incorrect: part.correct === false}">
-                                                <input 
-                                                    type="text" 
-                                                    v-model="part.userAnswer"
-                                                    @change="checkAnswer(part)"
-                                                    :disabled="part.correct"
-                                                    :placeholder="'填空'"
-                                                >
-                                                <div class="feedback" :class="{'correct-feedback': part.correct, 'incorrect-feedback': part.correct === false}">
-                                                    {{ part.feedback }}
-                                                </div>
-                                            </span>
-                                        </template>
+                                    <template v-for="(part, partIndex) in msg.parsed">
+                                        <span v-if="part.type === 'text'" :key="partIndex">{{ part.content }}</span>
+                                        <span v-else class="blank" :class="{correct: part.correct !== null && part.correct, incorrect: part.correct === false}" :key="partIndex">
+                                            <input 
+                                                type="text" 
+                                                v-model="part.userAnswer"
+                                                @change="checkAnswer(part)"
+                                                :disabled="part.correct"
+                                                :placeholder="'填空'"
+                                            >
+                                            <div class="feedback" :class="{'correct-feedback': part.correct, 'incorrect-feedback': part.correct === false}">
+                                                {{ part.feedback }}
+                                            </div>
+                                        </span>
                                     </template>
                                 </div>
                             </div>
