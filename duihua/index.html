@@ -15,6 +15,7 @@
             --dark: #212529;
             --teacher: #7209b7;
             --student: #f72585;
+            --other: #28a745;
             --border: #dee2e6;
         }
         
@@ -198,10 +199,49 @@
             background: #218838;
         }
         
+        .language-switch {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .language-switch button {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+        
+        .language-switch button.active {
+            background: var(--secondary);
+        }
+        
         /* 对话视图 */
         .conversation {
             max-width: 800px;
             margin: 0 auto;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .conversation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            z-index: 1;
+        }
+        
+        .conversation > div {
+            position: relative;
+            z-index: 2;
         }
         
         .message {
@@ -210,16 +250,38 @@
             gap: 15px;
         }
         
+        .avatar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
         .avatar {
-            width: 40px;
+            width: auto;
+            min-width: 60px;
             height: 40px;
-            border-radius: 50%;
+            padding: 0 10px;
+            border-radius: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            flex-shrink: 0;
             font-weight: bold;
+            font-size: 0.8rem;
+            text-align: center;
+            white-space: nowrap;
+        }
+        
+        .avatar-name {
+            margin-top: 4px;
+            font-size: 0.75rem;
+            color: #666;
+            text-align: center;
+            max-width: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         
         .teacher .avatar {
@@ -228,6 +290,47 @@
         
         .student .avatar {
             background: var(--student);
+        }
+        
+        .other .avatar {
+            background: var(--other);
+        }
+        
+        .key-phrases-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .key-phrases-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .key-phrases-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .key-phrase-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #bbdefb;
+        }
+        
+        .message-hint {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 4px;
+            font-style: italic;
         }
         
         .message-content {
@@ -242,11 +345,11 @@
         }
         
         .blank {
-            display: inline-block;
-            min-width: 80px;
-            border-bottom: 2px dashed var(--primary);
-            margin: 0 5px;
+            display: inline-flex;
+            align-items: center;
+            min-width: 150px;
             position: relative;
+            margin: 0 5px;
         }
         
         .blank input {
@@ -259,18 +362,18 @@
             font-size: 1rem;
         }
         
-        .blank.correct {
+        .blank.correct input {
             border-bottom: 2px solid #28a745;
         }
         
-        .blank.incorrect {
+        .blank.incorrect input {
             border-bottom: 2px solid #dc3545;
         }
         
         .feedback {
-            font-size: 0.85rem;
-            margin-top: 5px;
-            min-height: 20px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+            white-space: nowrap;
         }
         
         .correct-feedback {
@@ -382,7 +485,12 @@
             }
             
             .blank input {
-                width: 80px;
+                width: 70px;
+            }
+            
+            .feedback {
+                font-size: 0.7rem;
+                margin-left: 5px;
             }
         }
         
@@ -430,8 +538,24 @@
             }
             
             .avatar {
-                width: 35px;
+                width: auto;
+                min-width: 50px;
                 height: 35px;
+                padding: 0 8px;
+                font-size: 0.75rem;
+            }
+            
+            .blank {
+                min-width: 120px;
+            }
+            
+            .blank input {
+                width: 60px;
+            }
+            
+            .feedback {
+                font-size: 0.65rem;
+                margin-left: 4px;
             }
             
             .controls button {
@@ -476,11 +600,29 @@
                 <div class="header-content">
                     <div class="logo">
                         <i class="fas fa-comments"></i>
-                        <span>教学系统</span>
+                        <span>{{ i18n.systemName }}</span>
                     </div>
-                    <div class="search-box">
-                        <input type="text" v-model="searchQuery" placeholder="搜索关键词...">
-                        <button @click="searchDialogues"><i class="fas fa-search"></i></button>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="search-box">
+                            <input type="text" v-model="searchQuery" :placeholder="i18n.searchPlaceholder">
+                            <button @click="searchDialogues"><i class="fas fa-search"></i></button>
+                        </div>
+                        <div class="language-switch">
+                            <button 
+                                class="btn-secondary" 
+                                :class="{active: currentLanguage === 'zh'}"
+                                @click="switchLanguage('zh')"
+                            >
+                                中
+                            </button>
+                            <button 
+                                class="btn-secondary" 
+                                :class="{active: currentLanguage === 'en'}"
+                                @click="switchLanguage('en')"
+                            >
+                                En
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="nav-tabs">
@@ -489,14 +631,21 @@
                         :class="{active: activeView === 'catalog'}"
                         @click="switchView('catalog')"
                     >
-                        <i class="fas fa-book"></i> 目录
+                        <i class="fas fa-book"></i> {{ i18n.catalog }}
                     </button>
                     <button 
                         class="tab-btn" 
                         :class="{active: activeView === 'student'}"
                         @click="switchView('student')"
                     >
-                        <i class="fas fa-user-graduate"></i> 练习
+                        <i class="fas fa-user-graduate"></i> {{ i18n.practice }}
+                    </button>
+                    <button 
+                        class="tab-btn" 
+                        :class="{active: activeView === 'radar'}"
+                        @click="switchView('radar')"
+                    >
+                        <i class="fas fa-chart-area"></i> {{ i18n.radar }}
                     </button>
                 </div>
             </div>
@@ -505,15 +654,15 @@
         <main class="container">
             <!-- 目录视图 -->
             <section id="catalog-view" class="view-container" :class="{active: activeView === 'catalog'}">
-                <h2><i class="fas fa-book-open"></i> 课程目录</h2>
+                <h2><i class="fas fa-book-open"></i> {{ i18n.courseCatalog }}</h2>
                 
                 <div v-if="loading" class="loading">
-                    <i class="fas fa-spinner fa-spin"></i> 加载课程数据中...
+                    <i class="fas fa-spinner fa-spin"></i> {{ i18n.loadingData }}
                 </div>
                 
                 <div v-else-if="error" class="error">
                     <i class="fas fa-exclamation-triangle"></i> {{ error }}
-                    <p>请稍后再试或联系管理员</p>
+                    <p>{{ i18n.tryAgainLater }}</p>
                 </div>
                 
                 <div v-else>
@@ -530,7 +679,7 @@
                                     @click="selectDialogue(dialogue)"
                                 >
                                     <span>{{ dialogue.title }}</span>
-                                    <span class="badge">{{ dialogue.keywords.length }}个填空</span>
+                                    <span class="badge">{{ dialogue.keywords.length }}{{ i18n.blanksCount }}</span>
                                 </div>
                             </div>
                         </div>
@@ -540,34 +689,38 @@
 
             <!-- 学生端视图 -->
             <section id="student-view" class="view-container" :class="{active: activeView === 'student'}">
-                <h2><i class="fas fa-user-graduate"></i> 对话练习</h2>
+                <h2><i class="fas fa-user-graduate"></i> {{ i18n.dialoguePractice }}</h2>
                 
                 <div v-if="currentDialogue">
-                    <div class="conversation">
-                        <!-- 显示所有教师消息和当前及之前的学生消息 -->
+                    <div class="conversation" :style="{ backgroundImage: currentDialogue.backgroundImage ? `url(${currentDialogue.backgroundImage})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', minHeight: '300px' }">
+                        <!-- 显示所有消息和当前及之前的消息 -->
                         <div v-for="(msg, index) in currentDialogue.messages" :key="index">
-                            <div class="message teacher" v-if="msg.speaker === 'A' && index <= currentMessageIndex && msg.show">
-                                <div class="avatar">A</div>
-                                <div class="message-content">{{ msg.text }}</div>
-                            </div>
-                            
-                            <div class="message student" v-if="msg.speaker === 'B' && index <= currentMessageIndex && msg.show">
-                                <div class="avatar">B</div>
+                            <div class="message" :class="getMessageClass(msg.speaker)" v-if="index <= currentMessageIndex && msg.show">
+                                <div class="avatar">{{ getSpeakerInitial(msg.speaker) }}</div>
                                 <div class="message-content">
-                                    <template v-for="(part, partIndex) in msg.parsed">
-                                        <span v-if="part.type === 'text'" :key="partIndex">{{ part.content }}</span>
-                                        <span v-else class="blank" :class="{correct: part.correct !== null && part.correct, incorrect: part.correct === false}" :key="partIndex">
-                                            <input 
-                                                type="text" 
-                                                v-model="part.userAnswer"
-                                                @change="checkAnswer(part)"
-                                                :disabled="part.correct"
-                                                :placeholder="'填空'"
-                                            >
-                                            <div class="feedback" :class="{'correct-feedback': part.correct, 'incorrect-feedback': part.correct === false}">
-                                                {{ part.feedback }}
-                                            </div>
-                                        </span>
+                                    <!-- 显示提示 -->
+                                    <div v-if="msg.hint" class="message-hint">
+                                        ({{ msg.hint }})
+                                    </div>
+                                    <template v-if="msg.parsed">
+                                        <template v-for="(part, partIndex) in msg.parsed">
+                                            <span v-if="part.type === 'text'" :key="partIndex">{{ part.content }}</span>
+                                            <span v-else class="blank" :class="{correct: part.correct !== null && part.correct, incorrect: part.correct === false}" :key="partIndex">
+                                                <input 
+                                                    type="text" 
+                                                    v-model="part.userAnswer"
+                                                    @change="checkAnswer(part)"
+                                                    :disabled="part.correct"
+                                                    :placeholder="i18n.fillBlank"
+                                                >
+                                                <div class="feedback" :class="{'correct-feedback': part.correct, 'incorrect-feedback': part.correct === false}">
+                                                    {{ part.feedback }}
+                                                </div>
+                                            </span>
+                                        </template>
+                                    </template>
+                                    <template v-else>
+                                        {{ msg.text }}
                                     </template>
                                 </div>
                             </div>
@@ -576,25 +729,47 @@
                     
                     <div class="controls">
                         <button class="btn-secondary" @click="resetDialogue">
-                            <i class="fas fa-redo"></i> 重新开始
+                            <i class="fas fa-redo"></i> {{ i18n.restart }}
                         </button>
                         <button class="btn-success" @click="checkCurrentMessage" :disabled="!currentMessageHasBlanksFilled">
-                            <i class="fas fa-check-circle"></i> 发送
+                            <i class="fas fa-check-circle"></i> {{ i18n.send }}
                         </button>
+                    </div>
+                    
+                    <!-- 关键短语显示区域 -->
+                    <div v-if="currentDialogue.keyPhrases && currentDialogue.keyPhrases.length > 0" class="key-phrases-section">
+                        <div class="key-phrases-title">
+                            <i class="fas fa-lightbulb"></i> 关键短语
+                        </div>
+                        <div class="key-phrases-list">
+                            <span v-for="(phrase, index) in currentDialogue.keyPhrases" :key="index" class="key-phrase-tag">
+                                {{ phrase }}
+                            </span>
+                        </div>
                     </div>
                 </div>
                 
                 <div v-else>
-                    <p>请从目录中选择一个对话开始练习。</p>
-                    <button @click="switchView('catalog')">查看目录</button>
+                    <p>{{ i18n.selectDialogueFromCatalog }}</p>
+                    <button @click="switchView('catalog')">{{ i18n.viewCatalog }}</button>
                 </div>
+            </section>
+
+            <!-- 测评视图（通过 iframe 嵌入独立的 lieida.html，代码零侵入） -->
+            <section id="radar-view" class="view-container" :class="{active: activeView === 'radar'}">
+                <iframe
+                    ref="radarFrame"
+                    src="lieida.html"
+                    style="width:100%; min-height:800px; border:0; border-radius:10px;"
+                    @load="onRadarFrameLoaded"
+                ></iframe>
             </section>
         </main>
         
         <footer>
             <div class="container">
-                <p>教学系统 &copy; 2023 | 让语言学习更高效</p>
-                <p>学生端 v1.0 - 数据最后更新: {{ lastUpdated || '未知' }}</p>
+                <p>{{ i18n.systemName }} &copy; 2023 | {{ i18n.makeLanguageLearningEfficient }}</p>
+                <p>{{ i18n.studentVersion }} v1.0 - {{ i18n.lastUpdated }}: {{ lastUpdated || i18n.unknown }}</p>
             </div>
         </footer>
     </div>
@@ -611,6 +786,61 @@
                 currentDialogue: null,
                 lastUpdated: null,
                 currentMessageIndex: 0, // 当前显示到的消息索引
+                currentLanguage: 'zh', // 当前语言
+                
+                // 语言包
+                locales: {
+                    zh: {
+                        systemName: '教学系统',
+                        catalog: '目录',
+                        practice: '练习',
+                        radar: '测评',
+                        searchPlaceholder: '搜索关键词...',
+                        courseCatalog: '课程目录',
+                        loadingData: '加载课程数据中...',
+                        tryAgainLater: '请稍后再试或联系管理员',
+                        blanksCount: '个填空',
+                        dialoguePractice: '场景模拟',
+                        fillBlank: '填空',
+                        restart: '重新开始',
+                        send: '发送',
+                        selectDialogueFromCatalog: '请从目录中选择一个对话开始练习。',
+                        viewCatalog: '查看目录',
+                        makeLanguageLearningEfficient: '让语言学习更高效',
+                        studentVersion: '学生端',
+                        lastUpdated: '数据最后更新',
+                        unknown: '未知',
+                        correct: '✓ 正确',
+                        incorrect: '✗ 应为: ',
+                        congratulation: '恭喜！你已完成场景模拟！',
+                        loadingFailed: '加载数据失败: '
+                    },
+                    en: {
+                        systemName: 'Teaching System',
+                        catalog: 'Catalog',
+                        practice: 'Practice',
+                        radar: 'Assessment',
+                        searchPlaceholder: 'Search keywords...',
+                        courseCatalog: 'Course Catalog',
+                        loadingData: 'Loading course data...',
+                        tryAgainLater: 'Please try again later or contact administrator',
+                        blanksCount: ' blanks',
+                        dialoguePractice: 'Scenario Simulation',
+                        fillBlank: 'Fill in the blank',
+                        restart: 'Restart',
+                        send: 'Send',
+                        selectDialogueFromCatalog: 'Please select a dialogue from the catalog to start practice.',
+                        viewCatalog: 'View Catalog',
+                        makeLanguageLearningEfficient: 'Make language learning more efficient',
+                        studentVersion: 'Student Version',
+                        lastUpdated: 'Last updated',
+                        unknown: 'Unknown',
+                        correct: '✓ Correct',
+                        incorrect: '✗ Should be: ',
+                        congratulation: 'Congratulations! You have completed the Scenario Simulation!',
+                        loadingFailed: 'Failed to load data: '
+                    }
+                },
                 
                 // GitHub仓库配置
                 repoOwner: 'your-github-username', // 替换为您的GitHub用户名
@@ -619,6 +849,9 @@
                 branch: 'main' // 分支名称
             },
             computed: {
+                i18n() {
+                    return this.locales[this.currentLanguage];
+                },
                 filteredChapters() {
                     if (!this.searchQuery) return this.chapters;
                     
@@ -668,6 +901,23 @@
                 this.fetchData();
             },
             methods: {
+                // 获取角色对应的CSS类名
+                getMessageClass(speaker) {
+                    if (speaker === '老师' || speaker === 'teacher') return 'teacher';
+                    if (speaker === '学生' || speaker === 'student') return 'student';
+                    return 'other';
+                },
+                
+                // 获取角色全名作为头像
+                getSpeakerInitial(speaker) {
+                    if (!speaker) return '?';
+                    return speaker;
+                },
+                
+                // 检查文本是否包含填空
+                hasBlanks(text) {
+                    return /\{\{.*?\}\}/.test(text);
+                },
                 async fetchData() {
                     try {
                         this.loading = true;
@@ -708,6 +958,25 @@
                         }
                         const data = await response.json();
                         
+                        // 转换角色名称：老师 -> teacher，学生 -> student
+                        if (data.chapters && Array.isArray(data.chapters)) {
+                            data.chapters.forEach(chapter => {
+                                if (chapter.dialogues && Array.isArray(chapter.dialogues)) {
+                                    chapter.dialogues.forEach(dialogue => {
+                                        if (dialogue.messages && Array.isArray(dialogue.messages)) {
+                                            dialogue.messages.forEach(msg => {
+                                                if (msg.speaker === '老师') {
+                                                    msg.speaker = 'teacher';
+                                                } else if (msg.speaker === '学生') {
+                                                    msg.speaker = 'student';
+                                                }
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                        
                         this.chapters = data.chapters;
                         this.lastUpdated = data.lastUpdated || new Date().toLocaleDateString();
                         
@@ -718,7 +987,7 @@
                         }
                     } catch (err) {
                         console.error('获取数据失败:', err);
-                        this.error = `加载数据失败: ${err.message}`;
+                        this.error = `${this.i18n.loadingFailed}${err.message}`;
                     } finally {
                         this.loading = false;
                     }
@@ -731,6 +1000,18 @@
                 // 目录功能
                 selectDialogue(dialogue) {
                     this.currentDialogue = JSON.parse(JSON.stringify(dialogue));
+                    
+                    // 转换角色名称：老师 -> teacher，学生 -> student
+                    if (this.currentDialogue.messages && Array.isArray(this.currentDialogue.messages)) {
+                        this.currentDialogue.messages.forEach(msg => {
+                            if (msg.speaker === '老师') {
+                                msg.speaker = 'teacher';
+                            } else if (msg.speaker === '学生') {
+                                msg.speaker = 'student';
+                            }
+                        });
+                    }
+                    
                     this.prepareDialogue();
                     this.switchView('student');
                 },
@@ -755,14 +1036,17 @@
                             });
                         }
                         
-                        // 添加填空
+                        // 添加填空，支持多个答案格式：{{answer1|answer2|answer3}}
                         const keyword = match[1];
+                        const answers = keyword.split('|').map(ans => ans.trim());
                         parts.push({
                             type: 'blank',
-                            answer: keyword,
+                            answer: answers[0], // 保留第一个答案作为默认显示
+                            answers: answers, // 存储所有正确答案
                             userAnswer: '',
                             correct: null,
-                            feedback: ''
+                            feedback: '',
+                            errorCount: 0 // 错误次数
                         });
                         
                         lastIndex = match.index + match[0].length;
@@ -780,19 +1064,29 @@
                 },
                 
                 checkAnswer(part) {
-                    if (part.userAnswer.trim().toLowerCase() === part.answer.toLowerCase()) {
+                    const userAnswer = part.userAnswer.trim().toLowerCase();
+                    const correctAnswers = part.answers || [part.answer];
+                    
+                    if (correctAnswers.some(ans => userAnswer === ans.toLowerCase())) {
                         part.correct = true;
-                        part.feedback = '✓ 正确';
+                        part.feedback = this.i18n.correct;
                     } else {
-                        part.correct = false;
-                        part.feedback = `✗ 应为: ${part.answer}`;
+                        part.errorCount = (part.errorCount || 0) + 1;
+                        
+                        if (part.errorCount === 1) {
+                            part.correct = false;
+                            part.feedback = '✗ 错误，请再试一次';
+                        } else if (part.errorCount >= 2) {
+                            part.correct = false;
+                            part.feedback = `${this.i18n.incorrect}${part.answer}`;
+                        }
                     }
                 },
                 
                 prepareDialogue() {
                     // 解析所有消息并重置显示状态
                     for (const msg of this.currentDialogue.messages) {
-                        if (msg.speaker === 'B') {
+                        if (this.hasBlanks(msg.text)) {
                             msg.parsed = this.parseMessage(msg.text);
                         }
                         msg.show = false; // 初始状态为不显示
@@ -802,7 +1096,7 @@
                     this.currentMessageIndex = 0;
                     while (this.currentMessageIndex < this.currentDialogue.messages.length) {
                         const msg = this.currentDialogue.messages[this.currentMessageIndex];
-                        if (msg.speaker === 'B' && this.hasBlanks(msg)) {
+                        if (this.hasBlanks(msg.text)) {
                             break;
                         }
                         this.currentMessageIndex++;
@@ -810,8 +1104,7 @@
                     
                     // 如果没有需要填空的消息，直接完成
                     if (this.currentMessageIndex >= this.currentDialogue.messages.length) {
-                        alert('恭喜！你已完成对话练习！');
-                        this.resetDialogue();
+                        this.completeDialogue();
                         return;
                     }
                     
@@ -835,10 +1128,9 @@
                     showNextMessage();
                 },
                 
-                hasBlanks(message) {
-                    if (message.speaker !== 'B') return false;
-                    const parts = message.parsed || this.parseMessage(message.text);
-                    return parts.some(part => part.type === 'blank');
+                hasBlanks(messageOrText) {
+                    const text = typeof messageOrText === 'string' ? messageOrText : messageOrText.text;
+                    return /\{\{.*?\}\}/.test(text);
                 },
                 
                 resetDialogue() {
@@ -848,7 +1140,7 @@
                 
                 checkCurrentMessage() {
                     const currentMessage = this.currentDialogue.messages[this.currentMessageIndex];
-                    if (!currentMessage || currentMessage.speaker !== 'B') {
+                    if (!currentMessage || !this.hasBlanks(currentMessage.text)) {
                         this.nextMessage();
                         return;
                     }
@@ -877,7 +1169,7 @@
                     
                     while (nextIndex < this.currentDialogue.messages.length) {
                         const msg = this.currentDialogue.messages[nextIndex];
-                        if (msg.speaker === 'B' && this.hasBlanks(msg)) {
+                        if (this.hasBlanks(msg.text)) {
                             targetIndex = nextIndex;
                             foundNextBlank = true;
                             break;
@@ -888,7 +1180,8 @@
                     if (foundNextBlank) {
                         // 找到下一个需要填空的消息，逐句显示
                         this.currentMessageIndex = targetIndex;
-                        this.showMessagesSequentially(this.currentDialogue.messages.findIndex(m => m.show) + 1, targetIndex);
+                        const lastShownIndex = this.currentDialogue.messages.findIndex(m => m.show) + 1;
+                        this.showMessagesSequentially(lastShownIndex, targetIndex);
                     } else {
                         // 没有更多需要填空的消息，显示所有剩余消息后完成对话
                         const lastShownIndex = this.currentDialogue.messages.findIndex(m => m.show) + 1;
@@ -899,15 +1192,31 @@
                         
                         // 延迟显示完成消息，让用户有时间看到最后一条消息
                         setTimeout(() => {
-                            alert('恭喜！你已完成对话练习！');
-                            this.resetDialogue();
+                            this.completeDialogue();
                         }, 500 * (this.currentDialogue.messages.length - lastShownIndex + 1));
                     }
                 },
                 
                 completeDialogue() {
-                    alert('恭喜！你已完成对话练习！');
-                    this.resetDialogue();
+                    alert(this.i18n.congratulation);
+                    // 练习完成后不自动初始化，等待用户点击重新开始
+                },
+                
+                // 语言切换
+                switchLanguage(lang) {
+                    this.currentLanguage = lang;
+                },
+
+                // 当嵌入的测评 iframe 加载完成后，向其发送激活消息（便于 lieida.html 做懒加载）
+                onRadarFrameLoaded() {
+                    try {
+                        const frame = this.$refs.radarFrame;
+                        if (frame && frame.contentWindow) {
+                            frame.contentWindow.postMessage({ type: 'radar-view-activated' }, '*');
+                        }
+                    } catch (e) {
+                        // 跨域时忽略
+                    }
                 }
             }
         });
