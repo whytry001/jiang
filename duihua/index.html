@@ -4,8 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>教学系统 - 学生端</title>
-    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="libs/vue.min.js"></script>
+    <link id="fa-cdn" rel="stylesheet" href="libs/all.min.css">
+    <script>
+        // FontAwesome CSS 降级：CDN 加载失败则切换本地
+        window.addEventListener('DOMContentLoaded', function() {
+            var t = document.createElement('i');
+            t.className = 'fas fa-check';
+            t.style.cssText = 'position:absolute;visibility:hidden;';
+            document.body.appendChild(t);
+            if (t.offsetWidth === 0) {
+                var fa = document.getElementById('fa-cdn');
+                if (fa) fa.href = 'libs/all.min.css';
+            }
+            document.body.removeChild(t);
+        });
+    </script>
     <style>
         :root {
             --primary: #4361ee;
@@ -344,10 +358,18 @@
             background: #e2f0ff;
         }
         
+        /* 右侧消息（角色切换到另一边时） */
+        .message.right {
+            flex-direction: row-reverse;
+        }
+        
+        .message.right .message-content {
+            text-align: left;
+        }
+        
         .blank {
             display: inline-flex;
             align-items: center;
-            min-width: 150px;
             position: relative;
             margin: 0 5px;
         }
@@ -545,16 +567,17 @@
                 font-size: 0.75rem;
             }
             
-            .blank {
-                min-width: 120px;
-            }
-            
             .blank input {
                 width: 60px;
             }
             
             .feedback {
                 font-size: 0.65rem;
+                margin-left: 0;
+            }
+            
+            .blank.correct .feedback,
+            .blank.incorrect .feedback {
                 margin-left: 4px;
             }
             
@@ -623,6 +646,7 @@
                                 En
                             </button>
                         </div>
+                        <span v-if="studentName" style="font-size:0.85rem; color:#fff; opacity:0.85; margin-left:6px;">👤 {{ studentName }}</span>
                     </div>
                 </div>
                 <div class="nav-tabs">
@@ -679,7 +703,6 @@
                                     @click="selectDialogue(dialogue)"
                                 >
                                     <span>{{ dialogue.title }}</span>
-                                    <span class="badge">{{ dialogue.keywords.length }}{{ i18n.blanksCount }}</span>
                                 </div>
                             </div>
                         </div>
@@ -695,7 +718,7 @@
                     <div class="conversation" :style="{ backgroundImage: currentDialogue.backgroundImage ? `url(${currentDialogue.backgroundImage})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', minHeight: '300px' }">
                         <!-- 显示所有消息和当前及之前的消息 -->
                         <div v-for="(msg, index) in currentDialogue.messages" :key="index">
-                            <div class="message" :class="getMessageClass(msg.speaker)" v-if="index <= currentMessageIndex && msg.show">
+                            <div class="message" :class="[getMessageClass(msg.speaker), messageSides[index]]" v-if="index <= currentMessageIndex && msg.show">
                                 <div class="avatar">{{ getSpeakerInitial(msg.speaker) }}</div>
                                 <div class="message-content">
                                     <!-- 显示提示 -->
@@ -709,9 +732,8 @@
                                                 <input 
                                                     type="text" 
                                                     v-model="part.userAnswer"
-                                                    @change="checkAnswer(part)"
+                                                    @keyup.enter="checkAnswer(part)"
                                                     :disabled="part.correct"
-                                                    :placeholder="i18n.fillBlank"
                                                 >
                                                 <div class="feedback" :class="{'correct-feedback': part.correct, 'incorrect-feedback': part.correct === false}">
                                                     {{ part.feedback }}
@@ -755,12 +777,12 @@
                 </div>
             </section>
 
-            <!-- 测评视图（通过 iframe 嵌入独立的 lieida.html，代码零侵入） -->
+            <!-- 测评视图（通过 iframe 嵌入独立的 leidanew.html，代码零侵入） -->
             <section id="radar-view" class="view-container" :class="{active: activeView === 'radar'}">
                 <iframe
                     ref="radarFrame"
-                    src="lieida.html"
-                    style="width:100%; min-height:800px; border:0; border-radius:10px;"
+                    src="leidanew.html"
+                    style="width:100%; height:800px; border:0; border-radius:10px;"
                     @load="onRadarFrameLoaded"
                 ></iframe>
             </section>
@@ -769,7 +791,7 @@
         <footer>
             <div class="container">
                 <p>{{ i18n.systemName }} &copy; 2023 | {{ i18n.makeLanguageLearningEfficient }}</p>
-                <p>{{ i18n.studentVersion }} v1.0 - {{ i18n.lastUpdated }}: {{ lastUpdated || i18n.unknown }}</p>
+                <p>{{ i18n.studentVersion }} v2.3 - {{ i18n.lastUpdated }}: {{ lastUpdated || i18n.unknown }}</p>
             </div>
         </footer>
     </div>
@@ -799,9 +821,7 @@
                         courseCatalog: '课程目录',
                         loadingData: '加载课程数据中...',
                         tryAgainLater: '请稍后再试或联系管理员',
-                        blanksCount: '个填空',
                         dialoguePractice: '场景模拟',
-                        fillBlank: '填空',
                         restart: '重新开始',
                         send: '发送',
                         selectDialogueFromCatalog: '请从目录中选择一个对话开始练习。',
@@ -824,9 +844,7 @@
                         courseCatalog: 'Course Catalog',
                         loadingData: 'Loading course data...',
                         tryAgainLater: 'Please try again later or contact administrator',
-                        blanksCount: ' blanks',
                         dialoguePractice: 'Scenario Simulation',
-                        fillBlank: 'Fill in the blank',
                         restart: 'Restart',
                         send: 'Send',
                         selectDialogueFromCatalog: 'Please select a dialogue from the catalog to start practice.',
@@ -846,7 +864,15 @@
                 repoOwner: 'your-github-username', // 替换为您的GitHub用户名
                 repoName: 'dialogue-system-data', // 替换为您的仓库名
                 dataPath: 'dialogue-data.json', // 数据文件路径
-                branch: 'main' // 分支名称
+                branch: 'main', // 分支名称
+                
+                // 学生姓名（localStorage 持久化）
+                studentName: '',
+                // 腾讯云开发 CloudBase 配置
+                tcbConfig: {
+                  envId: 'imaginative-cobra-d6dofy34837e78',
+                  accessKey: 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImZmNWUwMDhlLTQ1YzItNGE2ZC04YWZlLTFlZjc0MDViZDdmMiJ9.eyJpc3MiOiJodHRwczovL2ltYWdpbmF0aXZlLWNvYnJhLWQ2ZG9meTM0ODM3ZTc4LmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJpbWFnaW5hdGl2ZS1jb2JyYS1kNmRvZnkzNDgzN2U3OCIsImV4cCI6NDA5OTA0MTc0OCwiaWF0IjoxNzk1MzU4NTQ4LCJub25jZSI6IktuMEY4ZFZ3VGNXbS1wVXlXcndWWXciLCJhdF9oYXNoIjoiS24wRjhkVndUY1dtLXBVeVdyd1ZZdyIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJpbWFnaW5hdGl2ZS1jb2JyYS1kNmRvZnkzNDgzN2U3OCIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.Xq0ugh7NhIYH--Ah6Kqde6uY9LiQ494DKVE7XLCrcn14iT0kTnulRSmhwHJBs_jXjTlg-Tmp_XWvgibrTxMqUIqIvgVZJ4Y7GpM5IpDs45Te7aPovu_W1aN_2Ua_mDZzmM-wwIYQljAj3zVcsTrWTRcm5L1iyayBnS5DqDtO-xSqtwS_85nDgX8_5FomSDJ5XudJLd4YxN0kly-plSyhOHkTWMfYf0RS90i3ftxnf1OteH29cwQiqMbeTDA-xJZAhtpK8vB4IXIIpXwBWG8FNQHtcn2FcthfEcaCf9hEaAaQxXimvZpgcRB7RlYfZH0ZQfEy3oWUZ-9EQSjsVRIKlQ'
+                }
             },
             computed: {
                 i18n() {
@@ -886,7 +912,9 @@
                     if (!this.currentDialogue) return false;
                     
                     const currentMessage = this.currentDialogue.messages[this.currentMessageIndex];
-                    if (!currentMessage || currentMessage.speaker !== 'B') return true;
+                    if (!currentMessage) return false;
+                    // 当前消息没有填空，视为已填完
+                    if (!this.hasBlanks(currentMessage.text)) return true;
                     
                     const parts = currentMessage.parsed || this.parseMessage(currentMessage.text);
                     for (const part of parts) {
@@ -895,10 +923,33 @@
                         }
                     }
                     return true;
+                },
+                
+                // 根据与前一条消息的 speaker 是否不同，交替左右侧
+                messageSides() {
+                    if (!this.currentDialogue || !this.currentDialogue.messages) return {};
+                    const sides = {};
+                    let currentSide = 'left';
+                    let lastSpeaker = null;
+                    this.currentDialogue.messages.forEach((msg, index) => {
+                        if (lastSpeaker !== null && msg.speaker !== lastSpeaker) {
+                            currentSide = currentSide === 'left' ? 'right' : 'left';
+                        }
+                        sides[index] = currentSide;
+                        lastSpeaker = msg.speaker;
+                    });
+                    return sides;
                 }
             },
             mounted() {
+                // 读上次存的学生姓名，没有就弹框
+                this.studentName = localStorage.getItem('studentName') || '';
+                if (!this.studentName) this.promptStudentName();
+                
                 this.fetchData();
+                // 窗口尺寸变化时（含移动端横竖屏切换），重新测量 iframe 内容高度
+                window.addEventListener('resize', () => this.updateRadarIframeHeight());
+                window.addEventListener('orientationchange', () => this.updateRadarIframeHeight());
             },
             methods: {
                 // 获取角色对应的CSS类名
@@ -995,6 +1046,14 @@
                 
                 switchView(view) {
                     this.activeView = view;
+                    // 切到雷达图视图时，下一帧重测 iframe 高度（它可能是在 display:none 时 load 的，之前测不准）
+                    if (view === 'radar') {
+                        this.$nextTick(() => {
+                            this.updateRadarIframeHeight();
+                            // 再等一个 rAF，确保浏览器完成 layout
+                            requestAnimationFrame(() => this.updateRadarIframeHeight());
+                        });
+                    }
                 },
                 
                 // 目录功能
@@ -1071,15 +1130,8 @@
                         part.correct = true;
                         part.feedback = this.i18n.correct;
                     } else {
-                        part.errorCount = (part.errorCount || 0) + 1;
-                        
-                        if (part.errorCount === 1) {
-                            part.correct = false;
-                            part.feedback = '✗ 错误，请再试一次';
-                        } else if (part.errorCount >= 2) {
-                            part.correct = false;
-                            part.feedback = `${this.i18n.incorrect}${part.answer}`;
-                        }
+                        part.correct = false;
+                        part.feedback = `${this.i18n.incorrect}${part.answer}`;
                     }
                 },
                 
@@ -1087,9 +1139,9 @@
                     // 解析所有消息并重置显示状态
                     for (const msg of this.currentDialogue.messages) {
                         if (this.hasBlanks(msg.text)) {
-                            msg.parsed = this.parseMessage(msg.text);
+                            this.$set(msg, 'parsed', this.parseMessage(msg.text));
                         }
-                        msg.show = false; // 初始状态为不显示
+                        this.$set(msg, 'show', false); // 初始状态为不显示
                     }
                     
                     // 找到第一个需要填空的消息
@@ -1117,7 +1169,7 @@
                     
                     const showNextMessage = () => {
                         if (currentIndex <= endIndex && currentIndex < this.currentDialogue.messages.length) {
-                            this.currentDialogue.messages[currentIndex].show = true;
+                            this.$set(this.currentDialogue.messages[currentIndex], 'show', true);
                             currentIndex++;
                             
                             // 延迟显示下一条消息，模拟聊天效果
@@ -1198,8 +1250,93 @@
                 },
                 
                 completeDialogue() {
-                    alert(this.i18n.congratulation);
-                    // 练习完成后不自动初始化，等待用户点击重新开始
+                    const scoreData = this.computeDialogueScore();
+                    alert(`${this.i18n.congratulation}\n\n成绩：${scoreData.correctCount}/${scoreData.totalBlanks} （${scoreData.score}%）`);
+                    // 异步提交到腾讯云，不阻塞页面
+                    this.submitToCloudBase(scoreData);
+                },
+                
+                // 弹框让学生填姓名
+                promptStudentName() {
+                  const name = prompt('请输入你的姓名（只填一次，会保存在你的浏览器里）：');
+                  if (name && name.trim()) {
+                    this.studentName = name.trim();
+                    localStorage.setItem('studentName', this.studentName);
+                  } else {
+                    this.studentName = '匿名学生';
+                    localStorage.setItem('studentName', this.studentName);
+                  }
+                },
+                
+                // 算本次练习得分
+                computeDialogueScore() {
+                  let totalBlanks = 0;
+                  let correctCount = 0;
+                  const perBlankResults = [];
+                  
+                  for (const msg of this.currentDialogue.messages) {
+                    if (!msg.parsed) continue;
+                    for (const part of msg.parsed) {
+                      if (part.type === 'blank') {
+                        totalBlanks++;
+                        const isCorrect = part.correct === true;
+                        perBlankResults.push(isCorrect);
+                        if (isCorrect) correctCount++;
+                      }
+                    }
+                  }
+                  
+                  return {
+                    totalBlanks,
+                    correctCount,
+                    score: totalBlanks ? Math.round(correctCount / totalBlanks * 10000) / 100 : 0,
+                    perBlankResults
+                  };
+                },
+                
+                // 把成绩写到腾讯云数据库（CloudBase PostgreSQL REST API）
+                async submitToCloudBase(scoreData) {
+                  // 找 chapter_name
+                  let chapterName = '';
+                  for (const ch of this.chapters) {
+                    if (ch.dialogues && ch.dialogues.some(d => d.id === this.currentDialogue.id)) {
+                      chapterName = ch.title; break;
+                    }
+                  }
+                  
+                  const payload = {
+                    student_name: this.studentName,
+                    chapter_name: chapterName,
+                    dialogue_title: this.currentDialogue.title,
+                    total_blanks: scoreData.totalBlanks,
+                    correct_count: scoreData.correctCount,
+                    score: scoreData.score,
+                    per_blank_results: JSON.stringify(scoreData.perBlankResults)
+                  };
+                  
+                  try {
+                    const response = await fetch(
+                      `https://${this.tcbConfig.envId}.api.tcloudbasegateway.com/v1/rdb/rest/test_records`,
+                      {
+                        method: 'POST',
+                        headers: {
+                          'apikey': this.tcbConfig.accessKey,
+                          'Authorization': `Bearer ${this.tcbConfig.accessKey}`,
+                          'Content-Type': 'application/json',
+                          'Prefer': 'return=representation'
+                        },
+                        body: JSON.stringify(payload)
+                      }
+                    );
+                    
+                    if (!response.ok) {
+                      console.warn('提交成绩失败 HTTP', response.status, await response.text());
+                    } else {
+                      console.log('✅ 成绩已记录到腾讯云');
+                    }
+                  } catch (err) {
+                    console.warn('提交成绩异常', err);
+                  }
                 },
                 
                 // 语言切换
@@ -1207,7 +1344,7 @@
                     this.currentLanguage = lang;
                 },
 
-                // 当嵌入的测评 iframe 加载完成后，向其发送激活消息（便于 lieida.html 做懒加载）
+                // 当嵌入的测评 iframe 加载完成后，向其发送激活消息，并自适应其高度
                 onRadarFrameLoaded() {
                     try {
                         const frame = this.$refs.radarFrame;
@@ -1216,6 +1353,29 @@
                         }
                     } catch (e) {
                         // 跨域时忽略
+                    }
+                    // 等 canvas 渲染完再测一次高度，更准
+                    setTimeout(() => this.updateRadarIframeHeight(), 100);
+                },
+
+                // 同域情况下测量 iframe 内容的实际高度，设置到 iframe 上；失败则保留原高度
+                updateRadarIframeHeight() {
+                    try {
+                        const frame = this.$refs.radarFrame;
+                        if (!frame || !frame.contentDocument) return;
+                        const doc = frame.contentDocument;
+                        // 取 body.scrollHeight / documentElement.scrollHeight 的较大者，兼容不同浏览器
+                        const h = Math.max(
+                            doc.body.scrollHeight,
+                            doc.documentElement.scrollHeight,
+                            doc.body.offsetHeight,
+                            doc.documentElement.offsetHeight
+                        );
+                        if (h > 0) {
+                            frame.style.height = h + 'px';
+                        }
+                    } catch (e) {
+                        // 跨域场景下无法读取，保留 inline style 原值即可
                     }
                 }
             }
